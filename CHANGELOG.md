@@ -1,7 +1,8 @@
 ## 2.1.1
 * Updated to Flutter 3.50.
 * Upgraded the example app dependencies.
-* Minor README fixes.
+* Fixed DOCX, XLSX, PPTX and EPUB files being detected as ZIP.
+* Fixed README examples, links and supported file types.
 
 ## 2.1.0
 * **Dependency Upgrade**: Upgraded `mime` dependency to version `^2.0.0`, resolving version resolution conflicts with Firebase packages and `pdf_combiner`.
