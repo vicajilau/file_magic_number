@@ -1,6 +1,7 @@
 ## 2.1.1
-* **Example**: Upgraded `file_picker` to `^13.6.3` and migrated the example app to `material_ui`.
-* **Documentation**: Reduced the README logo size and fixed the CD badge link.
+* Updated to Flutter 3.50.
+* Upgraded the example app dependencies.
+* Minor README fixes.
 
 ## 2.1.0
 * **Dependency Upgrade**: Upgraded `mime` dependency to version `^2.0.0`, resolving version resolution conflicts with Firebase packages and `pdf_combiner`.
