@@ -12,7 +12,7 @@
   <a href="https://github.com/vicajilau/file_magic_number/actions/workflows/dart_analyze_unit_test.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/vicajilau/file_magic_number/dart_analyze_unit_test.yml?branch=main&label=CI&labelColor=333940&logo=github" alt="CI Status">
   </a>
-  <a href="https://github.com/vicajilau/pdf_combiner/actions/workflows/publish_pub_dev.yml">
+  <a href="https://github.com/vicajilau/file_magic_number/actions/workflows/publish_pub_dev.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/vicajilau/file_magic_number/publish_pub_dev.yml?label=CD&labelColor=333940&logo=github" alt="CD Status">
   </a>
   <a href="https://codecov.io/gh/vicajilau/file_magic_number">
