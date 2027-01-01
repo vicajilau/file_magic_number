@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_magic_number/file_magic_number.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../extensions/debug.dart';
 import '../extensions/uint8list_extension.dart';
@@ -22,18 +22,18 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _isLoading = false;
 
   void _loadFileManually(FileType type) async {
-    final result = await FilePicker.pickFiles(type: type);
+    final files = await FilePicker.pickFiles(type: type);
 
-    if (result != null) {
+    if (files.isNotEmpty) {
       setState(() {
         _isLoading = true;
       });
       try {
-        for (var file in result.files) {
+        for (var file in files) {
           final bytes = await file.readAsBytes();
           final path = file.path ?? file.name;
           final name = file.name;
-          final size = file.size;
+          final size = await file.length() ?? 0;
 
           final processed = await _processFile(
             bytes: bytes,
