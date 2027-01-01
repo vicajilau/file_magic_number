@@ -39,6 +39,13 @@ class FileMagicNumber {
 
   static final Map<String, FileMagicNumberType> _customMimeMappings = {};
 
+  static const Set<FileMagicNumberType> _zipContainerTypes = {
+    FileMagicNumberType.docx,
+    FileMagicNumberType.xlsx,
+    FileMagicNumberType.pptx,
+    FileMagicNumberType.epub,
+  };
+
   /// Detects the file type from a byte array.
   ///
   /// - [bytes]: The byte data of the file.
@@ -88,6 +95,16 @@ class FileMagicNumber {
     final mime = _resolver.lookup(pathOrBlob, headerBytes: bytes);
 
     final typeFromMime = _mapMimeToType(mime);
+
+    // Office documents and EPUB files are ZIP containers, so their content
+    // alone is not enough to tell them apart: rely on the extension.
+    if (typeFromMime == FileMagicNumberType.zip) {
+      final typeFromExtension = _mapMimeToType(_resolver.lookup(pathOrBlob));
+      if (_zipContainerTypes.contains(typeFromExtension)) {
+        return typeFromExtension;
+      }
+    }
+
     if (typeFromMime != FileMagicNumberType.unknown) {
       return typeFromMime;
     }

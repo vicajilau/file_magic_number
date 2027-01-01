@@ -36,7 +36,7 @@ Add the dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  file_magic_number: latest_version
+  file_magic_number: ^2.1.1
 ```
 
 Then for Flutter, run:
@@ -49,6 +49,8 @@ flutter pub get
 ### Detect a file type from bytes
 We can synchronously detect the file type using the bytes of the file.
 ```dart
+import 'dart:typed_data';
+
 import 'package:file_magic_number/file_magic_number.dart';
 
 void main() {
@@ -106,24 +108,25 @@ void main() async {
 Integrating file_magic_number with [file_picker](https://pub.dev/packages/file_picker) allows you to easily detect the type of a file selected by the user without relying on MIME types.
 
 #### Using bytes
-You can use file_picker to open the file dialog and then pass the file's bytes to [FileMagicNumber.detectFileTypeFromBytes](https://github.com/vicajilau/file_magic_number/blob/main/lib/file_magic_number_type.dart) to identify its type.
+You can use file_picker to open the file dialog and then pass the file's bytes to [FileMagicNumber.detectFileTypeFromBytes](https://github.com/vicajilau/file_magic_number/blob/main/lib/src/file_magic_number.dart) to identify its type.
 Here's how you can do it:
 ```dart
 import 'package:file_magic_number/file_magic_number.dart';
 import 'package:file_picker/file_picker.dart';
 
 void main() async {
-  FilePickerResult? result = await FilePicker.platform.pickFiles(withData: true);
+  final files = await FilePicker.pickFiles();
 
-  if (result != null) {
-    final FileMagicNumberType fileType = FileMagicNumber.detectFileTypeFromBytes(result.files.single.bytes);
+  if (files.isNotEmpty) {
+    final bytes = await files.first.readAsBytes();
+    final FileMagicNumberType fileType = FileMagicNumber.detectFileTypeFromBytes(bytes);
     print(fileType);
   }
 }
 ```
 
 #### Using pathOrBlob
-You can use file_picker to open the file dialog and then pass the file's path or blob to [FileMagicNumber.detectFileTypeFromBytes](https://github.com/vicajilau/file_magic_number/blob/main/lib/file_magic_number_type.dart) to identify its type.
+You can use file_picker to open the file dialog and then pass the file's path or blob to [FileMagicNumber.detectFileTypeFromPathOrBlob](https://github.com/vicajilau/file_magic_number/blob/main/lib/src/file_magic_number.dart) to identify its type.
 Here's how you can do it:
 
 > **Note:** This method may throw a `PathNotFoundException` if the file is not found.  
@@ -134,11 +137,12 @@ import 'package:file_magic_number/file_magic_number.dart';
 import 'package:file_picker/file_picker.dart';
 
 void main() async {
-  FilePickerResult? result = await FilePicker.platform.pickFiles();
+  final files = await FilePicker.pickFiles();
+  final path = files.isEmpty ? null : files.first.path;
 
-  if (result != null && result.files.single.path != null) {
+  if (path != null) {
     try {
-      final FileMagicNumberType fileType = await FileMagicNumber.detectFileTypeFromPathOrBlob(result.files.single.path!);
+      final FileMagicNumberType fileType = await FileMagicNumber.detectFileTypeFromPathOrBlob(path);
       print(fileType);
     } catch (e) {
       print("The file was not found.");
@@ -163,40 +167,42 @@ void main() {
 ```
 
 ## 🎯 Supported File Types
+
+### Detected by content
+These are recognized from their bytes, both with `detectFileTypeFromBytes` and `detectFileTypeFromPathOrBlob`.
+
 | File Type | Magic Number (Hex) / Details |
 |-----------|------------------------------|
-| ZIP       | 50 4B 03 04                  |
-| RAR       | 52 61 72 21 1A 07 00         |
-| RAR       | 52 61 72 21 1A 07            |
-| 7Z        | 37 7A BC AF 27 1C            |
-| GZIP      | 1F 8B                        |
-| PDF       | 25 50 44 46                  |
-| PNG       | 89 50 4E 47 0D 0A 1A 0A      |
-| JPG       | FF D8 FF                     |
-| GIF       | 47 49 46 38                  |
-| HEIC      | 66 74 79 70 68 65 69 63      |
-| TIFF      | 49 49 2A 00 / 4D 4D 00 2A    |
-| BMP       | 42 4D                        |
-| MP3       | 49 44 33                     |
-| WAV       | 52 49 46 46                  |
-| OGG       | 4F 67 67 53                  |
-| FLAC      | 66 4C 61 43                  |
-| MP4       | 66 74 79 70                  |
-| ELF       | 7F 45 4C 46                  |
-| EXE       | 4D 5A                        |
-| TAR       | 75 73 74 61 72               |
-| SQLite    | 53 51 4C 69 74 65            |
-| DOCX      | 50 4B 03 04 (Zip Container)  |
-| XLSX      | 50 4B 03 04 (Zip Container)  |
-| PPTX      | 50 4B 03 04 (Zip Container)  |
-| HTML      | 3C 21 44 4F / 3C 68 74 6D    |
-| JSON      | 7B                           |
-| XML       | 3C 3F 78 6D                  |
-| CSV       | Comma-separated values       |
-| SVG       | 3C 73 76 67 (XML-based)      |
-| TXT       | Plain text                   |
-| RTF       | 7B 5C 72 74                  |
-| EPUB      | 50 4B 03 04 (Zip Container)  |
+| ZIP       | 50 4B 03 04 |
+| RAR       | 52 61 72 21 1A 07 00 / 52 61 72 21 1A 07 01 00 |
+| 7Z        | 37 7A BC AF 27 1C |
+| GZIP      | 1F 8B |
+| TAR       | 75 73 74 61 72 (at offset 257) |
+| PDF       | 25 50 44 46 |
+| PNG       | 89 50 4E 47 0D 0A 1A 0A |
+| JPG       | FF D8 FF |
+| GIF       | 47 49 46 38 37 61 / 47 49 46 38 39 61 |
+| WebP      | 52 49 46 46 .. .. .. .. 57 45 42 50 |
+| HEIC      | 66 74 79 70 68 65 69 63 (at offset 4) |
+| TIFF      | 49 49 2A 00 / 4D 4D 00 2A |
+| BMP       | 42 4D |
+| MP3       | 49 44 33 |
+| WAV       | 52 49 46 46 .. .. .. .. 57 41 56 45 |
+| OGG       | 4F 67 67 53 |
+| FLAC      | 66 4C 61 43 |
+| MP4       | 66 74 79 70 (at offset 4) |
+| AVI       | 52 49 46 46 .. .. .. .. 41 56 49 20 |
+| ELF       | 7F 45 4C 46 |
+| EXE       | 4D 5A |
+| SQLite    | 53 51 4C 69 74 65 |
+
+### Detected by extension
+These have no reliable signature, so they need `detectFileTypeFromPathOrBlob` with a path that includes the extension. Blob URLs on the web have none.
+
+| File Type | Details |
+|-----------|---------|
+| DOCX, XLSX, PPTX, EPUB | ZIP containers, reported as ZIP when only the bytes are available |
+| HTML, JSON, XML, CSV, SVG, TXT, RTF | Text based formats |
 
 ## 📌 Contributing
 Feel free to contribute by adding more file signatures or improving the implementation. Fork the repo and submit a PR!
